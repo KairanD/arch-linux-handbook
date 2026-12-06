@@ -46,10 +46,10 @@ First, type `archinstall` and press Enter. Explanations:
 
 1. **Archinstall language:** select your preffered language to be used by the installer.
 2. **Locales:** first, choose the keyboard layout. The international English default is "us". For Brazil, for example, it is "br-abnt2". Search online for the specific layout you have. Next, choose your language using one of the options that end in "UTF-8". The first two letters represent the language, the two others the country. For example, American English is en_US.UTF-8. Brazilian Portuguese is pt_BR.UTF-8. For locale encoding, keep UTF-8. Also keep the default console font.
-3. **Mirrors and repositories:** to get the best package download speeds, choose your country or the one closest to you. You don't need to add custom servers or repositories. The optional repositories can also be ignored: the testing ones are not necessary for common users, and multilib, that was useful for installing x86 (32 bit) packages on a x64 (64 bit) system, will not be used as long as we prioritize Flatpaks.
+3. **Mirrors and repositories:** to get the best package download speeds, choose your country or the one closest to you (or select United States). You don't need to add custom servers or repositories. The optional repositories can also be ignored: the testing ones are not necessary for common users, and multilib, that was useful for installing x86 (32 bit) packages on a x64 (64 bit) system, will not be used as long as we prioritize Flatpaks.
 4. **Disk configuration:** choose best-effort (automatic) partitioning. By default, it is going to create a 1 GiB fat32 partition, mounted at /boot, and a EXT4 system partition using the remaining space, mounted at /. Confirm and go back.
-5. **Swap:** disable swap on zram. We will configure a swapfile to use zswap later, since it provides the best of both worlds: compressible pages are stored in a compressed space in RAM, while incompressible pages are stored in a swapfile.
-6. **Bootloader:** if your computer is compatible with UEFI, keep "systemd-boot", since it's the simplest and fastest option. If your computer doesn't have access to UEFI (older than 2010, problably), then choose "Grub". For systemd-boot users, unified kernel images provide a more modern and organized booting experience, keeping everything in just one file, and I advise using it.
+5. **Swap:** if you have at least 8 GB of RAM, keep swap on zram enabled, with zstd as the default setting. If you have less RAM, we will configure a swapfile to use zswap later, since it provides the best of both worlds: compressible pages are stored in a compressed space in RAM, while incompressible pages are stored in a swapfile.
+6. **Bootloader:** if your computer is compatible with UEFI, keep "systemd-boot", since it's the simplest and fastest option. If your computer doesn't have access to UEFI (older than 2010, problably), then choose "Grub". For systemd-boot users, unified kernel images provide a more modern and organized booting experience, keeping everything in just one file, and I advise using it. For users with modern computers and AMD or Intel graphics cards, you may also enable Plymouth with bgrt to have a default boot animation.
 7. **Kernels:** choose "linux" and "linux-lts" using the arrows and pressing Space. It's a good idea to keep a LTS (long-term support) kernel around if any problem happens with the mainline kernel (for example, an instability with your specific hardware, which is rare, but may occur).
 8. **Hostname:** type a name for your machine. You may use uppercase.
 9. **Authentication:** do not create a root password. Also ignore the U2F login option. Create a user account with your preferred name (only lowercase letters) and enable sudo for it.
@@ -61,6 +61,8 @@ First, type `archinstall` and press Enter. Explanations:
 15. **Timezone:** choose accordingly to your timezone. Look for your country name.
 16. **Automatic time sync (NTP):** keep this on.
 
+#### For computers with mixed-mode UEFI:
+
 Attention! If you have a computer with a mixed-mode UEFI (x86 UEFI with x64 processor), UKIs won't work (there are workarounds, but they are difficult, hard to do and may increase instability in future updates). So, go back and choose to not use UKIs. Also, after the install finishes, choose the option to do a chroot inside the installaled system. Then do:
 ```
 exit
@@ -70,7 +72,7 @@ exit
 ```
 This will install the necesary x86 boot files for systemd-boot. Some common computers with this hardware configuration are old Apple Macbooks and Intel Bay-Trail based Atom tablets and netbooks, such as the ASUS T100TA.
 
-### Configure swapfile
+#### For computers with less than 8 GB of RAM and ZRAM disabled:
 
 The Arch kernels already enable zswap by default, we just need to create a swapfile. I recommend using 1/4 of your available RAM, or at least 4 GiB. First, let's create the file ("4G", in this example, means 4 GiB. Change the size accordingly):
 ```
@@ -108,17 +110,16 @@ sudo pacman -S gutenprint
 
 First, download Extension Manager (Matthew Jakeman) from the Software application. Activate the "AppIndicator and KStatusNotifierItem Support" if it's not already active.
 
-Also search and install "Dash to Dock" (michele_g). It's a highly configurable dock extension that completes the GNOME experience. Since it's being installed outside of Arch repositories, you'll need to check the Extension Manager and update it from time to time.
+Search and install "Dash to Dock" (michele_g). It's a highly configurable dock extension that completes the GNOME experience. Since it's being installed outside of Arch repositories, you'll need to check the Extension Manager and update it from time to time.
+
+Search and install Tiling Shell (domferr). It adds a snap window assistant (similar to Windows 11).
 
 If you're using a laptop, then you probably already have the brightness control active at the top right corner of your screen. However, for desktop users, it is currently necessary to use an extension. Browse and install "Brightness control using ddcutil" (themightydeity). Now open the Console application and do:
 ```
 sudo pacman -S ddcutil
-sudo modprobe i2c-dev
-sudo cp /usr/share/ddcutil/data/60-ddcutil-i2c.rules /etc/udev/rules.d
-sudo usermod $USER -aG i2c
-echo 'i2c-dev' | sudo tee -a /etc/modules-load.d/i2c.conf
+sudo usermod -aG i2c $USER
 ```
-Now you'll have a working brightness control widget at your panel. Open its settings to configure the "button location" as "system menu".
+Reboot and now you'll have a working brightness control widget at your panel. Open its settings to configure the "button location" as "system menu".
 
 ### Microsoft fonts
 
@@ -145,6 +146,18 @@ sudo mkinitcpio -P
 
 Old Nvidia graphics cards can be a pain on Linux. If you have a laptop with one, such as the GT 740M my ASUS S46CB has, the best approach is to completely disable the card and use only integrated graphics. These cards are slow and their driver support has been terminated for a long time. Check my other repository and follow the instructions to disable yours: https://github.com/kairand/disable-nvidia-linux
 
+#### When dual booting
+
+If you have another disk with Windows installed (I recommend complete separate boot loaders), force Windows to use Coordinated Universal Time to avoid having UEFI time incompatibilities. On Windows, press Win + R. Type regedit and press Enter. Navigate to:
+```
+HKEY_LOCAL_MACHINE
+  \SYSTEM
+    \CurrentControlSet
+      \Control
+        \TimeZoneInformation
+```
+Right click and create a new DWORD (32-bit) value. Name it 'RealTimeIsUniversal' and set its value to 1 (hexadecimal or decimal).
+
 ## Applications
 
 ### Essential Flatpaks
@@ -157,13 +170,12 @@ These are the essential applications I always install on my computers.
 * LibreOffice (The Document Foundation): complete office suite.
 * Mission Center (Mission Center Developers): shows usage of system resources and open processes.
 * Rhythmbox (The Rhythmbox developers): complete music player for local files.
-* Solanum (Christopher Davis): pomodoro timer.
-* VLC (VideoLAN et al.): the universal media player, with amazing compatibility.
 
 ### Other Flatpaks
 
 These are other applications I use.
 
+* Android Studio (Android Open Source Project): IDE for Android app development.
 * Arduino IDE v2 (Arduino SA): default Arduino IDE.
 * Bottles (The Bottles Contributors): wine prefixes manager.
 * Boxes (The GNOME Project): virtual machines manager.
@@ -194,10 +206,12 @@ These are other applications I use.
 * Proton VPN (Proton AG): easy VPN application.
 * ProtonPlus (Vysp3r): software to manage proton versions.
 * Protontricks (Janne Pulkkinen): software to manage Steam's Proton game prefixes.
+* Solanum (Christopher Davis): easy to use pomodoro timer.
 * SoundConverter (Gautier Portet): multi format audio files converter.
 * Steam (Valve Corporation): Steam client.
 * Steam Link (Valve Corporation): application to receive straming signal from a Steam client.
 * Unity Hub (Unity Technologies): downloads and install versions of the Unity Editor for game making.
+* VLC (VideoLAN et al.): the universal media player, with amazing compatibility.
 * VSCodium (The VSCodium team): VSCode without Microsoft's telemetry.
 * WiVRn server (Guillaume Meunier, Patrick Nicolas et al): streaming tool for virtual and mixed reality headsets.
 * Xournal++ (Xournalpp Developers): note taking app for drawing tablets.
@@ -247,11 +261,9 @@ Then, open Flatseal and add this variable for Rhythmbox: `GTK_THEME=adw-gtk3-dar
 
 #### Steam
 
-Steam needs udev rules to properly connect to joysticks. They are provided in the "resources" folder within this repository. Open a Console in the same folder you downloaded the file and do:
+Steam needs udev rules to properly connect to joysticks. They are provided in the "resources" folder within this repository. Open a Console in the same folder you downloaded the file, run this command and reboot:
 ```
 sudo cp 60-steam-input.rules /etc/udev/rules.d/
-echo "uinput" | sudo tee -a /etc/modules-load.d/uinput.conf > /dev/null
-sudo modprobe uinput
 ```
 Remote Play may be blocked by our firewall. So, let's enable some ports:
 ```
@@ -324,10 +336,11 @@ Then you need to enter the Meta Developers website (https://developers.meta.com/
 
 ### System
 
-- **System:** on screen tab, configure screen resolution and frequency (activate variable refresh rate if available) and activate night light (reducing the intensity to the first level). If you have more than one screen, move the numbered windows until they are in a great position. On energy tab, disable automatic screen turnoff, disable automatic suspension when connected to an outlet, and activate battery percentage show. On multitasking, disable the active corner and choose to show applications only from the current workspace. On appearance, change the wallpaper. On applications, set Firefox as the default browser. On mouse and touchpad, disable mouse acceleration and configure sensibility as wanted. On system, activate the option to show the week day and change the name and picture of your user.
+- **System:** on screen tab, configure screen resolution and frequency (activate variable refresh rate if available), activate night light (reducing the intensity to the first level), and configure scaling (use 100% if your screen is 1080p or below). If you have more than one screen, move the numbered windows until they are in a great position. On energy tab, disable automatic screen turnoff, disable automatic suspension when connected to an outlet, and activate battery percentage show. On multitasking, disable the active corner and choose to show applications only from the current workspace. On appearance, change the wallpaper. On applications, set Firefox as the default browser. On mouse and touchpad, disable mouse acceleration and configure sensibility as wanted. On system, activate the option to show the week day and change the name and picture of your user.
 - **General:** on the show applications view, sort your apps by alphabetical order. At the upper menu, click the clock, look for meteorology and choose your city.
 - **Adjustments:** on the Adjustments application, choose 0,90 as font scaling. Go to the "Windows" tab and activate maximize and minimize buttons.
 - **Dash to Dock:** position and size: disable autohide, choose size 36. Launchers: disable the options to show volumns and the recycling bin. Behavior: change the click action to "minimize or show previews", choose "alternate workspace" as rolling action. Appearance: activate the compact dock option, disable the option to show general view at boot, choose points as the window counting indicators with dominant color, change the dock color to black and fix opacity on 80%.
+- **Tiling Shell:** configure both spacing options to 6. Activate the option to maximize windows dragged to the top of the screen.
 - **GNOME Disks:** open the Disks application and format any additional drives with ext4, choosing an easy to remember label. Edit mount options: disable user defaults and enable "LABEL" as the identifier, so the disk will be automatically mounted and appear on Nautilus (the file explorer) with its label. You can also choose to "edit filesystem" of any partition and add or change a label.
 - **Software:** disable automatic Flatpak updates, disable automatic updates notifications.
 
@@ -558,6 +571,8 @@ Win32UltraLowLatencyMode=0
 ```
 
 #### The Elder Scrolls Online (AddOns)
+
+If the game starts with a black screen, open the game's installation folder and navigate to /game/client/shader_compiler. Copy d3dcompiler_47.dll one level up (placing it directly into the /game/client folder).
 
 Minion is available to install at the Software application to manage AddOns. The folder's default location is `/home/arch/.var/app/com.valvesoftware.Steam/.steam/steam/steamapps/compatdata/306130/pfx/drive_c/users/steamuser/Documents/Elder Scrolls Online/live/AddOns/`.
 
