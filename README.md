@@ -1,8 +1,8 @@
 # Arch Linux Handbook
 
 - Written by: KairanD.
-- Version: 2.0.2.
-- Date: 2026/12/16.
+- Version: 2.0.2-1.
+- Date: 2026/12/18.
 - GNOME version: 51.
 - License: CC BY-SA 4.0. You may share and adapt the content with attribution, and derivative works must be released under the same license.
 
@@ -20,29 +20,9 @@ The contents on the "resources" folder were downloaded from:
 
 The Arch ISO can be downloaded on https://archlinux.org/download/. It is updated every month, generally at the first day. You can use applications such as Rufus, Balena Etcher and Impression to create the bootable USB.
 
-### Internet connection
-
-If you are using a wired network, your computer should already be connected to the Internet. For Wi-Fi users, type `iwctl` and press Enter. To list network interfaces:
-```
-device list
-```
-To scan available Wi-Fi networks:
-```
-station <card_name> scan
-```
-To list found networks:
-```
-station <card_name> get-networks
-```
-To connect:
-```
-station <card_name> connect <network_name>
-```
-Type exit and press Enter.
-
 ### Using Archinstall
 
-First, type `archinstall` and press Enter. Explanations:
+First, type `archinstall` and press Enter. It will automatically scan the available networks, you can choose and type your password to connect. Explanations:
 
 1. **Archinstall language:** select your preffered language to be used by the installer.
 2. **Locales:** first, choose the keyboard layout. The international English default is "us". For Brazil, for example, it is "br-abnt2". Search online for the specific layout you have. Next, choose your language using one of the options that end in "UTF-8". The first two letters represent the language, the two others the country. For example, American English is en_US.UTF-8. Brazilian Portuguese is pt_BR.UTF-8. For locale encoding, keep UTF-8. Also keep the default console font.
@@ -87,6 +67,26 @@ Now, add the swapfile to the fstab, so it will be turned on when the system boot
 echo '/swapfile none swap defaults 0 0' | sudo tee -a /etc/fstab
 ```
 
+#### Manual Internet connection
+
+If you are using a wired network, your computer should already be connected to the Internet. For Wi-Fi users, if archisntall fails, type `iwctl` and press Enter. To list network interfaces:
+```
+device list
+```
+To scan available Wi-Fi networks:
+```
+station <card_name> scan
+```
+To list found networks:
+```
+station <card_name> get-networks
+```
+To connect:
+```
+station <card_name> connect <network_name>
+```
+Type exit and press Enter.
+
 ### Install essential packages
 
 Open the Console application. First, check that the system is updated:
@@ -114,12 +114,12 @@ Search and install "Dash to Dock" (michele_g). It's a highly configurable dock e
 
 Search and install Tiling Shell (domferr). It adds a snap window assistant (similar to Windows 11).
 
-If you're using a laptop, then you probably already have the brightness control active at the top right corner of your screen. However, for desktop users, it is currently necessary to use an extension. Browse and install "Brightness control using ddcutil" (themightydeity). Now open the Console application and do:
+If you're using a laptop, then you probably already have the brightness control active at the top right corner of your screen. However, for desktop users, it is currently necessary to use an extension. Browse and install "DDC Brightness Controller" (Lucas Oskorep). Now open the Console application and do:
 ```
 sudo pacman -S ddcutil
 sudo usermod -aG i2c $USER
 ```
-Reboot and now you'll have a working brightness control widget at your panel. Open its settings to configure the "button location" as "system menu".
+Reboot and now you'll have a working brightness control widget at your panel.
 
 ### Microsoft fonts
 
