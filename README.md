@@ -1,8 +1,8 @@
 # Arch Linux Handbook
 
 - Written by: KairanD.
-- Version: 2.0.2-1.
-- Date: 2026/12/18.
+- Version: 2.0.3.
+- Date: 2026/12/21.
 - GNOME version: 51.
 - License: CC BY-SA 4.0. You may share and adapt the content with attribution, and derivative works must be released under the same license.
 
@@ -93,9 +93,9 @@ Open the Console application. First, check that the system is updated:
 ```
 sudo pacman -Syu
 ```
-Then install the firewall graphics user interface (GUFW), an extension to show app indicators on GNOME's panel (necessary for applications such as Steam or Discord, or they may not close properly), and a CLI system information tool:
+Then install the firewall graphics user interface (GUFW), and an extension to show app indicators on GNOME's panel (necessary for applications such as Steam or Discord, or they may not close properly):
 ```
-sudo pacman -S gufw gnome-shell-extension-appindicator fastfetch
+sudo pacman -S gufw gnome-shell-extension-appindicator
 ```
 To format disks in NTFS or FAT32 on GNOME Disks, install these packages:
 ```
@@ -117,9 +117,8 @@ Search and install Tiling Shell (domferr). It adds a snap window assistant (simi
 If you're using a laptop, then you probably already have the brightness control active at the top right corner of your screen. However, for desktop users, it is currently necessary to use an extension. Browse and install "DDC Brightness Controller" (Lucas Oskorep). Now open the Console application and do:
 ```
 sudo pacman -S ddcutil
-sudo usermod -aG i2c $USER
 ```
-Reboot and now you'll have a working brightness control widget at your panel.
+Refresh the extension and now you'll have a working brightness control widget at your panel.
 
 ### Microsoft fonts
 
@@ -245,7 +244,6 @@ Computers with less processing power may also struggle to load web pages with to
 
 The udev rules are necessary to have access to RGB devices. Since OpenRGB 1.0, there is a script to generate them. Do:
 ```
-sudo mkdir -p /etc/udev/rules.d
 sudo sh -c 'flatpak run org.openrgb.OpenRGB --print-udev-rules > /etc/udev/rules.d/60-openrgb.rules'
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
@@ -273,6 +271,8 @@ sudo ufw allow 27036/tcp
 sudo ufw allow 27037/tcp
 sudo ufw reload
 ```
+If any game has an issue where the mouse "escapes" to another screen, try adding the `PROTON_FORCE_RAW_INPUT=1 %command%` launch option. If any game starts to lag after some time playing, try `LD_PRELOAD="" %command%`.
+
 MangoHUD can be used as an in-game system resources monitor. On the software store, search for the Freedesktop Platform. There, install MangoHud. To activate it on a Steam game, try these launch options (you can customize what is shown):
 ```
 MANGOHUD=1 MANGOHUD_CONFIG="fps,frametime,cpu_stats,cpu_temp,gpu_stats,gpu_temp,ram,vram" %command%
@@ -310,7 +310,7 @@ Useful extensions:
 
 Don't use SteamVR and WiVRn at the same time. WiVRn is a complete replacement for SteamVR. Install the WiVRn server from the GNOME Software Store and the WiVRn client on the Meta Quest, using the Meta Store. The versions must match.
 
-First, enable Avahi: `sudo systemctl enable --now avahi-daemon`. Then, open necessary ports on UFW firewall: `sudo ufw allow 5353/udp` and `sudo ufw allow 9757`. Then, allow the Steam Flatpak to access these files (the files access permission can also be granted using Flatseal):
+First, enable Avahi: `sudo systemctl enable --now avahi-daemon`. Then, allow the Steam Flatpak to access these files (the files access permission can also be granted using Flatseal):
 ```
 flatpak override \
   --filesystem=xdg-run/wivrn:ro \
@@ -326,7 +326,7 @@ PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES=1 PRESSURE_VESSEL_FILESYSTEMS_RW=/var/l
 ```
 Open the WiVRn server on your computer and it will appear on the headset's client. If necessary (it may not be automatic), change the audio source on the computer for the one created by WiVRn.
 
-If you have a Meta Quest and want to use a USB connection (way less latency), first install the adb package:
+To play on wi-fi, open necessary ports on UFW firewall: `sudo ufw allow 5353/udp` and `sudo ufw allow 9757`. If you have a Meta Quest and want to use a USB connection (way less latency), first install the adb package:
 ```
 sudo pacman -S android-tools
 ```
